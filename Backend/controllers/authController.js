@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 
 
 const GenerateToken =(payload)=>{
-    const token =jwt.sign({ userId:payload},process.env.JWT_SECRET_KEY,{expiresIn:'90d'});
+    const token =jwt.sign({userId:payload},process.env.JWT_SECRET_KEY,{expiresIn:'90d'});
     return token;
 }
 
@@ -23,7 +23,6 @@ const signup=asyncHandler(async(req,res,next)=>{
     })
 
     const token=GenerateToken(user._id)
-
     res.status(201).json({user:user,token:token})
 
 })
@@ -31,7 +30,6 @@ const signup=asyncHandler(async(req,res,next)=>{
 
 // Login
 // post/api/login
-
 const Login =asyncHandler(async (req,res,next)=>{
     const user = await User.findOne({email:req.body.email});
     if(!user || !(await bcrypt.compare(req.body.password,user.password))){
@@ -117,7 +115,6 @@ const allowedTo=(...roles)=>
             return next(new appError("you cant access this route",403,'Fail'))
         }
         next();
-  
 })
 
   

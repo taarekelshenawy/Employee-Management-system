@@ -5,8 +5,6 @@ const {Login,changePassword,allowedTo,protect,signup} = require("../controllers/
 
 router.post("/signUp",signup)
 
-
-
 router.post("/login",Login)
 
 

@@ -8,9 +8,9 @@ const {
 } = require("../controllers/LeaveApplicationController");
 
 router.route("/")
-  .post(protect, Leave)
-  .get(protect, getLeaves);
+  .post(protect,Leave)
+  .get(protect,getLeaves);
 
-router.patch("/:id/status", protect, updateLeaveStatus);
+router.patch("/:id", protect, updateLeaveStatus);
 
 module.exports = router;

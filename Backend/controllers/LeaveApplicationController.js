@@ -9,6 +9,7 @@ exports.Leave=asyncHandler(async(req,res,next)=>{
     if(!employee){
         return next(new appError('the employee dont found',404))
     }
+    
     const {reason,fromDate,toDate,leaveType}=req.body;
     const startDate = new Date(fromDate);
     const endDate = new Date(toDate);
@@ -36,37 +37,52 @@ exports.Leave=asyncHandler(async(req,res,next)=>{
         status:'Pending'
     })
     res.status(201).json({
-        status:'success',
+          status:'success',
         data:leave
     })
 })
 
 exports.getLeaves = asyncHandler(async (req, res, next) => {
-    const employeeId = req.user._id;
-    const employee = await Employee.findOne({ user: employeeId });
 
-    if (!employee) {
-        return next(new appError('the employee dont found', 404));
+    let leaves;
+
+    // لو Admin
+    if (req.user.role === "admin") {
+
+        leaves = await LeaveApplication.find()
+            .populate("employee")
+            .sort({ createdAt: -1 });
+
+    } else {
+
+        // لو Employee
+        const employee = await Employee.findOne({ user: req.user._id });
+
+        if (!employee) {
+            return next(new appError("Employee not found", 404));
+        }
+
+        leaves = await LeaveApplication.find({
+            employee: employee._id,
+        }).sort({ createdAt: -1 });
     }
 
-    const leaves = await LeaveApplication.find({ employee: employee._id }).sort({ createdAt: -1 });
-
     res.status(200).json({
-        status: 'success',
+        status: "success",
         results: leaves.length,
-        data: leaves
+        data: leaves,
     });
 });
 
 exports.updateLeaveStatus = asyncHandler(async (req, res, next) => {
-    const employeeId = req.user._id;
-    const employee = await Employee.findOne({ user: employeeId });
+    // const employeeId = req.user._id;
+    // const employee = await Employee.findOne({ user: employeeId });
 
-    if (!employee) {
-        return next(new appError('the employee dont found', 404));
-    }
+    // if (!employee) {
+    //     return next(new appError('the employee dont found', 404));
+    // }
 
-    const leave = await LeaveApplication.findOne({ _id: req.params.id, employee: employee._id });
+    const leave = await LeaveApplication.findOne({ _id: req.params.id});
     if (!leave) {
         return next(new appError('leave request not found', 404));
     }

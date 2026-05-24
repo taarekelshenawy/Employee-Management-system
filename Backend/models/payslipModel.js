@@ -8,12 +8,12 @@ const payslipSchema = new mongoose.Schema(
       ref: "Employee",
       required: [true, "employee is required"]
     },
-    netslaary: {
+    netSalary: {
       type: Number,
       required: [true, "netslaary is required"],
       min: [0, "netslaary cannot be negative"]
     },
-    basicsalary: {
+    basicSalary: {
       type: Number,
       required: [true, "basicsalary is required"],
       min: [0, "basicsalary cannot be negative"]

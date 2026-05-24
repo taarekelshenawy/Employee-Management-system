@@ -1,4 +1,7 @@
 const Attendance = require("../models/attendanceModel");
+// const asyncHandler = require('express-async-handler');
+const Employee = require("../models/employeeModel");
+const appError = require("../utils/appError")
 
 
 //check in
@@ -41,7 +44,6 @@ exports.checkIn = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
 
 //  chekout 
 // post/api/chekout
@@ -114,11 +116,9 @@ exports.checkOut = async (req, res) => {
     }
   };
 
-
-
   exports.getAllAttendance = async (req, res) => {
     try {
-      const attendance = await Attendance.find()
+      const attendance = await Attendance.find({employee:req.user._id})
         .populate("employee", "firstName lastName email")
         .sort({ date: -1 });
   

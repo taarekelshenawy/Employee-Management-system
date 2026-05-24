@@ -19,29 +19,36 @@ const getProfile = asyncHandler(async (req, res, next) => {
 
 // PUT /api/profile
 const updateProfile = asyncHandler(async (req, res, next) => {
-  const { email, password } = req.body;
+  const { email, firstName, position, bio } = req.body;
   const updatedFields = {};
 
+  // 🔹 email check
   if (email) {
-    const existingUser = await User.findOne({ email, _id: { $ne: req.user._id } });
+    const existingUser = await User.findOne({
+      email,
+      _id: { $ne: req.user._id }
+    });
+
     if (existingUser) {
       return next(new appError("Email already in use", 400, "Fail"));
     }
+
     updatedFields.email = email;
   }
 
-  if (password) {
-    if (password.length < 6) {
-      return next(new appError("Password is too short", 400, "Fail"));
-    }
-    updatedFields.password = await bcrypt.hash(password, 12);
-    updatedFields.passwordChangedAt = Date.now();
-  }
+  // 🔹 باقي الحقول
+  if (firstName) updatedFields.firstName = firstName;
+  if (bio) updatedFields.bio = bio;
+  if (position) updatedFields.position = position;
 
-  const user = await User.findByIdAndUpdate(req.user._id, updatedFields, {
-    new: true,
-    runValidators: true,
-  }).select("-password");
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    updatedFields,
+    {
+      new: true,
+      runValidators: true,
+    }
+  ).select("-password");
 
   if (!user) {
     return next(new appError("User not found", 404, "Fail"));

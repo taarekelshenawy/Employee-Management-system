@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const {protect} = require('../controllers/authController')
 
 const {
   checkIn,
@@ -9,9 +10,9 @@ const {
 
 
 // الموظف
-router.post("/check-in", checkIn);
-router.post("/check-out", checkOut);
-router.post("/attendance",getAllAttendance);
+router.post("/check-in",protect,checkIn);
+router.post("/check-out", protect,checkOut);
+router.get("/attendance",protect,getAllAttendance);
 
 
 module.exports = router;

@@ -9,26 +9,35 @@ const User = require('../models/userModel');
 // Get/api/employess
 
 const getEmployees = asyncHandler(async (req, res, next) => {
-  const { employee } = req.query;
+  const { search, department } = req.query;
 
-  let filter = {};
+  let filter = {
+    isDeleted: false,
+  };
 
-  if (employee) {
-    filter.department = employee;
+  if (search) {
+    filter.$or = [
+      { firstName: { $regex: search, $options: "i" } },
+      { lastName: { $regex: search, $options: "i" } },
+    ];
   }
+
+  if (department) {
+    filter.department = department;
+  }
+
   const employees = await Employee.find(filter)
     .sort({ createdAt: -1 })
-    .populate('user', 'email role');
-
-  if (employees.length === 0) {
-    return next(new appError('there is no employees', 404, 'Fail'));
-  }
+    .populate("user", "email role");
 
   res.status(200).json({
     success: true,
-    data: employees
+    results: employees.length,
+    data: employees,
   });
 });
+
+
 
 // Create Employees
 // Post/api/employees
@@ -52,11 +61,6 @@ const createEmployee = asyncHandler(async (req, res, next) => {
 
   if (!firstName || !lastName || !email ||!password) {
     return next(new appError("Missing required fields", 400, 'Fail'));
-  }
-
-  const existingUser = await User.findOne({ email });
-  if (existingUser) {
-    return next(new appError("Email already exists", 409, 'Fail'));
   }
 
   const hashedPassword = await bcrypt.hash(password, 12);
@@ -151,15 +155,33 @@ const updateEmployee = asyncHandler(async (req, res, next) => {
 });
 
 
-const deleteEmployee=asyncHandler(async(req,res,next)=>{
-    const employeeId=req.params.id;
-    const employee = await Employee.findByIdAndDelete(employeeId);
-    employee.isDeleted=true;
-    employee.status="inactive";
-    employee.save()
-    return res.status(200).json({success:'success',result:'employee deleted'})
+const deleteEmployee = asyncHandler(async (req, res, next) => {
+  // const employeeId = req.params.id;
 
-})
+  // const employee = await Employee.findByIdAndDelete(employeeId);
+
+  // if (!employee) {
+  //   return next(new appError("Employee not found", 404));
+  // }
+
+  // return res.status(200).json({
+  //   success: true,
+  //   result: "Employee deleted successfully",
+  // });
+    const employee = await Employee.findById(req.params.id);
+
+  if (!employee) {
+    return next(new appError("Employee not found", 404));
+  }
+
+  employee.isDeleted = true;
+  await employee.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "Employee deactivated successfully",
+  });
+});
 
 module.exports={
     getEmployees,

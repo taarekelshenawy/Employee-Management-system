@@ -308,7 +308,8 @@ export function getWorkingHoursDisplay(record) {
 }
 
 export function getDayTypeDisplay(record) {
-    if (record.dayType) {
+    const dayType = record.dayType || record.attendanceType;
+    if (dayType) {
         const map = {
             "Full Day": "badge-success",
             "Three Quarter Day": "bg-blue-100 text-blue-700",
@@ -316,8 +317,8 @@ export function getDayTypeDisplay(record) {
             "Short Day": "badge-danger",
         };
         return {
-            label: record.dayType,
-            className: map[record.dayType] || "bg-slate-100 text-slate-600",
+            label: dayType,
+            className: map[dayType] || "bg-slate-100 text-slate-600",
         };
     }
     if (record.checkIn && !record.checkOut) {

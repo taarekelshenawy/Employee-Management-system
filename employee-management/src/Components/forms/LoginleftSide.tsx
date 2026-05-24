@@ -1,6 +1,7 @@
 
 
 export default function LoginleftSide() {
+
   return (
    
         <div className="h-full bg-indigo-900 flex flex-col justify-center items-center p-6 max-sm:hidden flex-1">

@@ -3,20 +3,26 @@ const ApiError = require('../utils/appError');
 
 
 const sendErrorforDev=(err,res)=>{
-    return   res.status(404).json({success:"success",err:{
-        message:err.message,
-        statusCode:err.statusCode,
-        statusText:err.statusText,
-        stack:err.stack
-
-    }})
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+        status: "fail",
+        err: {
+            message: err.message,
+            statusCode,
+            statusText: err.statusText,
+            stack: err.stack,
+        },
+    });
 }
 const sendErrorforProd=(err,res)=>{
-    return   res.status(404).json({success:"success",err:{
-        message:err.message,
-        statusText:err.statusText,
-        
-    }})
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+        status: "fail",
+        err: {
+            message: err.message,
+            statusText: err.statusText,
+        },
+    });
 }
 
 

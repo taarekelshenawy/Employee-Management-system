@@ -8,7 +8,6 @@ const attendanceSchema =new mongoose.Schema({
       },
       date: {
         type: Date,
-        required: true,
       },
       checkIn: {
         type: Date,
@@ -18,7 +17,6 @@ const attendanceSchema =new mongoose.Schema({
         type: Date,
         default:null,
       },
-    
       workingHours: {
         type: Number, // بالساعات
       },

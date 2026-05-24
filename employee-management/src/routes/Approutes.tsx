@@ -9,6 +9,9 @@ import Leave from "../pages/Leave";
 import PaySlips from "../pages/PaySlips";
 import Settings from "../pages/Settings";
 import MainDashborad from "../pages/MainDashborad";
+import Guard from "../Guard/Guard";
+import { Attendance } from "../pages/Attendance";
+
 
 export default function Approutes() {
     const router =createBrowserRouter([
@@ -25,12 +28,17 @@ export default function Approutes() {
             },
             {
               path:'Dashboard',
-              element:<Dashboard/>,
+              element:
+              <Guard>
+                <Dashboard/>
+              </Guard>
+              ,
                 children:[
                   {index:true, element:<MainDashborad/>},
                   {path:'maindashboard', element:<MainDashborad/>},
                   {path:'employees', element:<Employees/>},
                   {path:'leave', element:<Leave/>},
+                  {path:'attendance', element:<Attendance/>},
                   {path:'settings', element:<Settings/>},
                   {path:'payslips', element:<PaySlips/>}
                 ]
@@ -41,6 +49,7 @@ export default function Approutes() {
        
       ])
   return (
+    
     <RouterProvider router={router}></RouterProvider>
   )
 }
